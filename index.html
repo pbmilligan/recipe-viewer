@@ -1295,6 +1295,24 @@
         }
       }
 
+      function updateSearchUrl() {
+        const url = new URL(window.location.href);
+        const query = searchInput.value.trim();
+        if (query) url.searchParams.set("q", query);
+        else url.searchParams.delete("q");
+        if (searchScope === "ingredients") url.searchParams.set("scope", "ingredients");
+        else url.searchParams.delete("scope");
+        window.history.replaceState({}, "", url);
+      }
+
+      function restoreSearchFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        searchInput.value = params.get("q") || "";
+        searchScope = params.get("scope") === "ingredients" ? "ingredients" : "all";
+        scopeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scope === searchScope)));
+        renderIndex();
+      }
+
       function renderIngredientSection(parent, lines) {
         const section = element("section", "recipe-section");
         section.append(element("h3", "section-title", "Ingredients"));
@@ -1463,9 +1481,14 @@
       scopeButtons.forEach((button) => button.addEventListener("click", () => {
         searchScope = button.dataset.scope;
         scopeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        updateSearchUrl();
         renderIndex();
       }));
-      searchInput.addEventListener("input", renderIndex);
+      searchInput.addEventListener("input", () => {
+        updateSearchUrl();
+        renderIndex();
+      });
+      window.addEventListener("popstate", restoreSearchFromUrl);
       backButton.addEventListener("click", () => {
         selectedRecipeId = null;
         renderSelected();
@@ -1486,7 +1509,7 @@
         addFiles(event.dataTransfer.files);
       });
 
-      renderIndex();
+      restoreSearchFromUrl();
     })();
   </script>
 </body>
