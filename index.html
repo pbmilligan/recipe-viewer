@@ -1196,7 +1196,11 @@
       const sectionLabels = new Map([["INGREDIENTS", "ingredients"], ["METHOD", "method"], ["NOTES", "notes"], ["SOURCE", "source"]]);
       const metadataLabels = new Set(["serves", "serving", "servings", "prep time", "cook time", "total time", "calories", "yield", "takes"]);
       const embeddedRecipes = JSON.parse(document.getElementById("recipe-data").textContent);
-      const recipes = embeddedRecipes.map((record, index) => ({ ...record, id: `saved-${index}` }));
+      const recipes = embeddedRecipes.map((record, index) => ({
+        ...record,
+        id: `saved-${index}`,
+        recipeKey: record.category && record.filename ? `${record.category}/${record.filename}` : null
+      }));
       let searchScope = "all";
       let selectedRecipeId = null;
       let nextUploadId = 0;
@@ -1455,7 +1459,23 @@
         }
       }
 
+      function restoreRecipeFromUrl() {
+        const recipeKey = new URLSearchParams(window.location.search).get("recipe");
+        const recipe = recipeKey && recipes.find((item) => item.recipeKey === recipeKey);
+        selectedRecipeId = recipe ? recipe.id : null;
+        renderSelected();
+      }
+
       function selectRecipe(id) {
+        const recipe = recipes.find((item) => item.id === id);
+        const url = new URL(window.location.href);
+        if (recipe?.recipeKey) {
+          url.searchParams.set("recipe", recipe.recipeKey);
+          window.history.pushState({}, "", url);
+        } else if (url.searchParams.has("recipe")) {
+          url.searchParams.delete("recipe");
+          window.history.replaceState({}, "", url);
+        }
         selectedRecipeId = id;
         renderSelected();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1490,9 +1510,13 @@
       });
       window.addEventListener("popstate", restoreSearchFromUrl);
       backButton.addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("recipe");
+        window.history.replaceState({}, "", url);
         selectedRecipeId = null;
         renderSelected();
       });
+      window.addEventListener("popstate", restoreRecipeFromUrl);
       fileInput.addEventListener("change", () => addFiles(fileInput.files));
       document.addEventListener("keydown", (event) => {
         if (event.altKey && event.shiftKey && event.key.toLowerCase() === "u") {
@@ -1510,6 +1534,7 @@
       });
 
       restoreSearchFromUrl();
+      restoreRecipeFromUrl();
     })();
   </script>
 </body>
