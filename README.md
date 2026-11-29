@@ -33,9 +33,13 @@ marks it for review. The current Recipe Folio style is Plum & Cream · Modern
 Pantry: plum accents, crisp system sans-serif typography, and stronger colour
 blocks.
 
-The initial view is a compact, searchable recipe list. Search can cover all text
-or ingredients only. Select one recipe to open it, then return to the list to
-choose another. Formatted recipes include a “Show original text” disclosure for
-checking the exact embedded text. New plaintext recipes can still be added by
-dropping them onto the page or using `Alt+Shift+U`; upload controls are hidden
-from the page.
+The initial view is a compact, searchable recipe list. Search can cover all
+text, recipe titles, or ingredients, with all text as the default. Searches are
+stored in the URL (`q` for the search text and `scope` for a non-default
+search scope), so you can share a search or reopen it later. Select a recipe to
+open a shareable link based on its filename without the `.txt` extension. The
+link opens the same recipe after a rebuild or content edit. The search controls
+and list status are hidden while viewing a recipe. Formatted recipes include a
+“Show original text” disclosure for checking the exact embedded text. New
+plaintext recipes can still be added by dropping them onto the page or using
+`Alt+Shift+U`; upload controls are hidden from the page.
