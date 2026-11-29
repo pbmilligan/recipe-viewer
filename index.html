@@ -224,6 +224,7 @@
         </label>
         <div class="search-scope" role="group" aria-label="Search within">
           <button class="scope-button" type="button" data-scope="all" aria-pressed="true">All text</button>
+          <button class="scope-button" type="button" data-scope="title" aria-pressed="false">Title</button>
           <button class="scope-button" type="button" data-scope="ingredients" aria-pressed="false">Ingredients</button>
         </div>
       </div>
@@ -1276,10 +1277,16 @@
         const matching = recipes.filter((recipe) => {
           const searchable = searchScope === "ingredients"
             ? ingredientText(recipe)
-            : `${recipe.title}\n${recipe.category}\n${recipe.filename || ""}\n${recipe.text}`;
+            : searchScope === "title"
+              ? recipe.title
+              : `${recipe.title}\n${recipe.category}\n${recipe.filename || ""}\n${recipe.text}`;
           return !query || searchable.toLocaleLowerCase().includes(query);
         }).sort((a, b) => a.title.localeCompare(b.title));
-        const label = searchScope === "ingredients" ? "Searches ingredients only" : "Searches all recipe text";
+        const label = searchScope === "ingredients"
+          ? "Searches ingredients only"
+          : searchScope === "title"
+            ? "Searches titles only"
+            : "Searches all recipe text";
         searchHint.textContent = label;
         resultCount.textContent = `${matching.length} of ${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}`;
 
@@ -1304,7 +1311,7 @@
         const query = searchInput.value.trim();
         if (query) url.searchParams.set("q", query);
         else url.searchParams.delete("q");
-        if (searchScope === "ingredients") url.searchParams.set("scope", "ingredients");
+        if (searchScope !== "all") url.searchParams.set("scope", searchScope);
         else url.searchParams.delete("scope");
         window.history.replaceState({}, "", url);
       }
@@ -1312,7 +1319,7 @@
       function restoreSearchFromUrl() {
         const params = new URLSearchParams(window.location.search);
         searchInput.value = params.get("q") || "";
-        searchScope = params.get("scope") === "ingredients" ? "ingredients" : "all";
+        searchScope = ["title", "ingredients"].includes(params.get("scope")) ? params.get("scope") : "all";
         scopeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scope === searchScope)));
         renderIndex();
       }
