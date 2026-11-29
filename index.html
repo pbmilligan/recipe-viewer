@@ -1199,7 +1199,7 @@
       const recipes = embeddedRecipes.map((record, index) => ({
         ...record,
         id: `saved-${index}`,
-        recipeKey: record.category && record.filename ? `${record.category}/${record.filename}` : null
+        recipeKey: record.filename ? record.filename.replace(/\.[^.]+$/, "") : null
       }));
       let searchScope = "all";
       let selectedRecipeId = null;
